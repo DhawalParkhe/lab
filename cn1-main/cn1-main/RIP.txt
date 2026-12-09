@@ -1,0 +1,380 @@
+================ ROUTER 0 ================
+
+enable
+configure terminal
+hostname R0
+
+interface gigabitEthernet 0/0
+ip address 192.168.10.1 255.255.255.0
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 10.0.1.1 255.255.255.252
+no shutdown
+exit
+
+interface gigabitEthernet 0/2
+ip address 10.0.4.1 255.255.255.252
+no shutdown
+exit
+
+router rip
+version 2
+no auto-summary
+network 192.168.10.0
+network 10.0.0.0
+passive-interface gigabitEthernet 0/0
+exit
+
+end
+write memory
+
+
+================ ROUTER 1 ================
+
+enable
+configure terminal
+hostname R1
+
+interface gigabitEthernet 0/0
+ip address 192.168.20.1 255.255.255.0
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 10.0.1.2 255.255.255.252
+no shutdown
+exit
+
+interface gigabitEthernet 0/2
+ip address 10.0.2.1 255.255.255.252
+no shutdown
+exit
+
+router rip
+version 2
+no auto-summary
+network 192.168.20.0
+network 10.0.0.0
+passive-interface gigabitEthernet 0/0
+exit
+
+end
+write memory
+
+
+================ ROUTER 2 ================
+
+enable
+configure terminal
+hostname R2
+
+interface gigabitEthernet 0/0
+ip address 192.168.30.1 255.255.255.0
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 10.0.3.1 255.255.255.252
+no shutdown
+exit
+
+interface gigabitEthernet 0/2
+ip address 10.0.2.2 255.255.255.252
+no shutdown
+exit
+
+router rip
+version 2
+no auto-summary
+network 192.168.30.0
+network 10.0.0.0
+passive-interface gigabitEthernet 0/0
+exit
+
+end
+write memory
+
+
+================ ROUTER 3 ================
+
+enable
+configure terminal
+hostname R3
+
+interface gigabitEthernet 0/0
+ip address 192.168.40.1 255.255.255.0
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 10.0.5.1 255.255.255.252
+no shutdown
+exit
+
+interface gigabitEthernet 0/2
+ip address 10.0.4.2 255.255.255.252
+no shutdown
+exit
+
+router rip
+version 2
+no auto-summary
+network 192.168.40.0
+network 10.0.0.0
+passive-interface gigabitEthernet 0/0
+exit
+
+end
+write memory
+
+
+================ ROUTER 4 ================
+
+enable
+configure terminal
+hostname R4
+
+interface gigabitEthernet 0/0
+ip address 192.168.50.1 255.255.255.0
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 10.0.5.2 255.255.255.252
+no shutdown
+exit
+
+interface gigabitEthernet 0/2
+ip address 10.0.3.2 255.255.255.252
+no shutdown
+exit
+
+router rip
+version 2
+no auto-summary
+network 192.168.50.0
+network 10.0.0.0
+passive-interface gigabitEthernet 0/0
+exit
+
+end
+write memory
+
+
+============= PC CONFIGURATION =============
+
+PC0:
+IP Address:      192.168.10.2
+Subnet Mask:     255.255.255.0
+Default Gateway: 192.168.10.1
+
+PC1:
+IP Address:      192.168.20.2
+Subnet Mask:     255.255.255.0
+Default Gateway: 192.168.20.1
+
+PC2:
+IP Address:      192.168.30.2
+Subnet Mask:     255.255.255.0
+Default Gateway: 192.168.30.1
+
+PC3:
+IP Address:      192.168.40.2
+Subnet Mask:     255.255.255.0
+Default Gateway: 192.168.40.1
+
+PC4:
+IP Address:      192.168.50.2
+Subnet Mask:     255.255.255.0
+Default Gateway: 192.168.50.1
+
+
+============= PORT CONNECTIONS =============
+
+PC0 Fa0 ---- SW0 Fa0/1
+PC1 Fa0 ---- SW1 Fa0/1
+PC2 Fa0 ---- SW2 Fa0/1
+PC3 Fa0 ---- SW3 Fa0/1
+PC4 Fa0 ---- SW4 Fa0/1
+
+R0 Gi0/0 ---- SW0 Gi0/1
+R1 Gi0/0 ---- SW1 Gi0/1
+R2 Gi0/0 ---- SW2 Gi0/1
+R3 Gi0/0 ---- SW3 Gi0/1
+R4 Gi0/0 ---- SW4 Gi0/1
+
+R0 Gi0/1 ---- R1 Gi0/1
+R1 Gi0/2 ---- R2 Gi0/2
+R2 Gi0/1 ---- R4 Gi0/2
+R4 Gi0/1 ---- R3 Gi0/1
+R3 Gi0/2 ---- R0 Gi0/2
+
+
+============= ROUTER LINK NETWORKS =============
+
+R0 - R1 : 10.0.1.0/30
+R1 - R2 : 10.0.2.0/30
+R2 - R4 : 10.0.3.0/30
+R0 - R3 : 10.0.4.0/30
+R3 - R4 : 10.0.5.0/30
+
+
+============= CABLE TYPES =============
+
+PC to Switch     : Straight-Through
+Switch to Router : Straight-Through
+Router to Router : Cross-Over
+
+
+============= VERIFICATION COMMANDS =============
+
+show ip interface brief
+show ip route
+show ip route rip
+show ip protocols
+show ip rip database
+show running-config
+
+R = RIP learned route
+C = Directly connected route
+L = Local route
+
+
+============= PC0 COMMAND PROMPT =============
+
+ping 192.168.20.2
+ping 192.168.30.2
+ping 192.168.40.2
+ping 192.168.50.2
+
+tracert 192.168.30.2
+
+
+============= INITIAL PATH =============
+
+Source      : PC0
+Destination : PC2
+
+Preferred Path:
+R0 -> R1 -> R2
+RIP Metric = 2
+
+Alternative Path:
+R0 -> R3 -> R4 -> R2
+RIP Metric = 3
+
+RIP selects the path with minimum hop count.
+
+
+============= CHECK ROUTING TABLE ON R0 =============
+
+show ip route 192.168.30.0
+
+Expected RIP route:
+
+Network  : 192.168.30.0/24
+AD       : 120
+Metric   : 2
+Next Hop : 10.0.1.2
+
+
+============= LINK FAILURE DEMONSTRATION =============
+
+On Router R0:
+
+enable
+configure terminal
+interface gigabitEthernet 0/1
+shutdown
+exit
+end
+
+Wait for RIP convergence.
+
+
+============= CHECK NEW PATH =============
+
+On PC0:
+
+ping 192.168.30.2
+tracert 192.168.30.2
+
+On R0:
+
+show ip route rip
+show ip route 192.168.30.0
+
+Expected New Path:
+R0 -> R3 -> R4 -> R2
+
+Network  : 192.168.30.0/24
+AD       : 120
+Metric   : 3
+Next Hop : 10.0.4.2
+
+
+============= RESTORE ORIGINAL LINK =============
+
+On Router R0:
+
+enable
+configure terminal
+interface gigabitEthernet 0/1
+no shutdown
+exit
+end
+write memory
+
+Wait for RIP convergence.
+
+On PC0:
+
+tracert 192.168.30.2
+
+Expected Original Path:
+R0 -> R1 -> R2
+RIP Metric = 2
+
+
+============= IMPORTANT RIP VALUES =============
+
+Full Form          : Routing Information Protocol
+Routing Type       : Distance Vector
+Algorithm          : Bellman-Ford
+Version            : RIPv2
+Metric             : Hop Count
+Administrative AD  : 120
+Maximum Hop Count  : 15
+Unreachable        : 16
+Transport Protocol : UDP
+Port Number        : 520
+Update Interval    : 30 seconds
+Multicast Address  : 224.0.0.9
+
+LAN Subnet Mask    : 255.255.255.0
+Link Subnet Mask   : 255.255.255.252
+
+RIPv2 supports VLSM and CIDR.
+
+version 2:
+Enables RIP Version 2.
+
+no auto-summary:
+Disables automatic classful summarization.
+
+network 10.0.0.0:
+Enables RIP on all router interfaces
+belonging to the 10.0.0.0 major network.
+
+passive-interface:
+Prevents sending RIP updates on the LAN
+interface while advertising its network.
+
+RIP does not require:
+- Wildcard mask
+- Area number
+- Process ID
+- Router ID
+- OSPF cost

@@ -1,0 +1,245 @@
+================ ROUTER 0 ================
+
+enable
+configure terminal
+hostname R0
+
+interface gigabitEthernet 0/0
+ip address 192.168.10.1 255.255.255.0
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 10.0.1.1 255.255.255.252
+ip ospf cost 10
+no shutdown
+exit
+
+interface gigabitEthernet 0/2
+ip address 10.0.4.1 255.255.255.252
+ip ospf cost 50
+no shutdown
+exit
+
+router ospf 1
+router-id 1.1.1.1
+network 192.168.10.0 0.0.0.255 area 0
+network 10.0.1.0 0.0.0.3 area 0
+network 10.0.4.0 0.0.0.3 area 0
+passive-interface gigabitEthernet 0/0
+exit
+
+end
+write memory
+
+
+================ ROUTER 1 ================
+
+enable
+configure terminal
+hostname R1
+
+interface gigabitEthernet 0/0
+ip address 192.168.20.1 255.255.255.0
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 10.0.1.2 255.255.255.252
+ip ospf cost 10
+no shutdown
+exit
+
+interface gigabitEthernet 0/2
+ip address 10.0.2.1 255.255.255.252
+ip ospf cost 10
+no shutdown
+exit
+
+router ospf 1
+router-id 2.2.2.2
+network 192.168.20.0 0.0.0.255 area 0
+network 10.0.1.0 0.0.0.3 area 0
+network 10.0.2.0 0.0.0.3 area 0
+passive-interface gigabitEthernet 0/0
+exit
+
+end
+write memory
+
+
+================ ROUTER 2 ================
+
+enable
+configure terminal
+hostname R2
+
+interface gigabitEthernet 0/0
+ip address 192.168.30.1 255.255.255.0
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 10.0.3.1 255.255.255.252
+ip ospf cost 50
+no shutdown
+exit
+
+interface gigabitEthernet 0/2
+ip address 10.0.2.2 255.255.255.252
+ip ospf cost 10
+no shutdown
+exit
+
+router ospf 1
+router-id 3.3.3.3
+network 192.168.30.0 0.0.0.255 area 0
+network 10.0.3.0 0.0.0.3 area 0
+network 10.0.2.0 0.0.0.3 area 0
+passive-interface gigabitEthernet 0/0
+exit
+
+end
+write memory
+
+
+================ ROUTER 3 ================
+
+enable
+configure terminal
+hostname R3
+
+interface gigabitEthernet 0/0
+ip address 192.168.40.1 255.255.255.0
+no shutdown
+exit
+
+interface gigabitEthernet 0/1
+ip address 10.0.3.2 255.255.255.252
+ip ospf cost 50
+no shutdown
+exit
+
+interface gigabitEthernet 0/2
+ip address 10.0.4.2 255.255.255.252
+ip ospf cost 50
+no shutdown
+exit
+
+router ospf 1
+router-id 4.4.4.4
+network 192.168.40.0 0.0.0.255 area 0
+network 10.0.3.0 0.0.0.3 area 0
+network 10.0.4.0 0.0.0.3 area 0
+passive-interface gigabitEthernet 0/0
+exit
+
+end
+write memory
+
+
+============= PC CONFIGURATION =============
+
+PC0:
+IP Address:      192.168.10.2
+Subnet Mask:     255.255.255.0
+Default Gateway: 192.168.10.1
+
+PC1:
+IP Address:      192.168.20.2
+Subnet Mask:     255.255.255.0
+Default Gateway: 192.168.20.1
+
+PC2:
+IP Address:      192.168.30.2
+Subnet Mask:     255.255.255.0
+Default Gateway: 192.168.30.1
+
+PC3:
+IP Address:      192.168.40.2
+Subnet Mask:     255.255.255.0
+Default Gateway: 192.168.40.1
+
+
+============= PORT CONNECTIONS =============
+
+R0 Gi0/0 ---- SW0
+R1 Gi0/0 ---- SW1
+R2 Gi0/0 ---- SW2
+R3 Gi0/0 ---- SW3
+
+R0 Gi0/1 ---- R1 Gi0/1
+R1 Gi0/2 ---- R2 Gi0/2
+R2 Gi0/1 ---- R3 Gi0/1
+R3 Gi0/2 ---- R0 Gi0/2
+
+
+============ VERIFICATION COMMANDS ============
+
+show ip interface brief
+show ip ospf neighbor
+show ip route
+show ip route ospf
+show ip ospf interface brief
+show ip protocols
+show running-config
+
+
+============ PC0 COMMAND PROMPT ============
+
+ping 192.168.20.2
+ping 192.168.30.2
+ping 192.168.40.2
+tracert 192.168.30.2
+
+
+============ CHANGE OSPF COST ON R0 ============
+
+enable
+configure terminal
+interface gigabitEthernet 0/1
+ip ospf cost 200
+exit
+end
+
+
+============ CHECK NEW PATH FROM PC0 ============
+
+tracert 192.168.30.2
+
+
+============ RESTORE ORIGINAL COST ON R0 ============
+
+enable
+configure terminal
+interface gigabitEthernet 0/1
+ip ospf cost 10
+exit
+end
+write memory
+
+
+============ IMPORTANT VALUES ============
+
+LAN Subnet Mask    : 255.255.255.0
+LAN Wildcard Mask  : 0.0.0.255
+
+Link Subnet Mask   : 255.255.255.252
+Link Wildcard Mask : 0.0.0.3
+
+OSPF Process ID    : 1
+OSPF Area          : 0
+OSPF AD            : 110
+OSPF Protocol No.  : 89
+OSPF Algorithm     : Dijkstra
+OSPF Metric        : Cost
+
+Before Cost Change:
+R0 -> R1 -> R2
+Link Cost = 10 + 10 = 20
+
+After Cost Change:
+R0 -> R3 -> R2
+Link Cost = 50 + 50 = 100
+
+Wildcard Mask = 255.255.255.255 - Subnet Mask
